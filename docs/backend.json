@@ -1,0 +1,550 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents an authenticated user of the application, including both regular users and club administrators. Authentication data is managed by an external system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user, used for communication and display (not for authentication credentials).",
+          "format": "email"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "First name of the user."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "Last name of the user."
+        },
+        "registrationDate": {
+          "type": "string",
+          "description": "Date and time when the user registered in the app.",
+          "format": "date-time"
+        },
+        "heightCm": {
+          "type": "number",
+          "description": "User's height in centimeters. (Optional for initial profile creation)"
+        },
+        "weightKg": {
+          "type": "number",
+          "description": "User's current weight in kilograms. (Optional for initial profile creation, historical data is stored in BodyMeasurement)"
+        },
+        "goals": {
+          "type": "string",
+          "description": "User's fitness goals, e.g., 'lose weight', 'gain muscle', 'improve stamina'. Used by the AI workout generator."
+        },
+        "fitnessLevel": {
+          "type": "string",
+          "description": "User's self-assessed fitness level, e.g., 'beginner', 'intermediate', 'advanced'. Used by the AI workout generator."
+        },
+        "role": {
+          "type": "string",
+          "description": "The role of the user within the system, defining access privileges (e.g., 'user' for regular members, 'club_admin' for club administrators)."
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "firstName",
+        "lastName",
+        "registrationDate",
+        "role"
+      ]
+    },
+    "Exercise": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Exercise",
+      "type": "object",
+      "description": "Represents a single type of physical activity in the exercise library.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Exercise entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the exercise."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of the exercise."
+        },
+        "instructions": {
+          "type": "string",
+          "description": "Detailed instructions on how to perform the exercise."
+        },
+        "muscleGroups": {
+          "type": "array",
+          "description": "An array of primary muscle groups targeted by the exercise (e.g., ['chest', 'triceps']).",
+          "items": {
+            "type": "string"
+          }
+        },
+        "equipmentRequired": {
+          "type": "array",
+          "description": "An array of equipment necessary to perform the exercise (e.g., ['barbell', 'bench']).",
+          "items": {
+            "type": "string"
+          }
+        },
+        "difficultyLevel": {
+          "type": "string",
+          "description": "The estimated difficulty level of the exercise (e.g., 'beginner', 'intermediate', 'advanced')."
+        },
+        "videoUrl": {
+          "type": "string",
+          "description": "URL to a video demonstrating the exercise. (Optional)",
+          "format": "uri"
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL to an image illustrating the exercise. (Optional)",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "instructions",
+        "muscleGroups",
+        "equipmentRequired",
+        "difficultyLevel"
+      ]
+    },
+    "WorkoutSession": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "WorkoutSession",
+      "type": "object",
+      "description": "Represents a single workout session completed by a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the WorkoutSession entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User who performed this workout session. (Relationship: User 1:N WorkoutSession)"
+        },
+        "startTime": {
+          "type": "string",
+          "description": "Date and time when the workout session started.",
+          "format": "date-time"
+        },
+        "endTime": {
+          "type": "string",
+          "description": "Date and time when the workout session ended.",
+          "format": "date-time"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Any additional notes the user added about this workout session. (Optional)"
+        },
+        "totalDurationMinutes": {
+          "type": "number",
+          "description": "The total duration of the workout session in minutes."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "startTime",
+        "endTime",
+        "totalDurationMinutes"
+      ]
+    },
+    "WorkoutSet": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "WorkoutSet",
+      "type": "object",
+      "description": "Details of one set of an exercise performed within a workout session.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the WorkoutSet entity."
+        },
+        "workoutSessionId": {
+          "type": "string",
+          "description": "Reference to the WorkoutSession this set belongs to. (Relationship: WorkoutSession 1:N WorkoutSet)"
+        },
+        "exerciseId": {
+          "type": "string",
+          "description": "Reference to the Exercise performed in this set. (Relationship: Exercise 1:N WorkoutSet)"
+        },
+        "setNumber": {
+          "type": "number",
+          "description": "The sequential number of this set within the exercise in the workout session."
+        },
+        "reps": {
+          "type": "number",
+          "description": "Number of repetitions performed in this set."
+        },
+        "weightKg": {
+          "type": "number",
+          "description": "Weight used in kilograms for this set."
+        },
+        "restTimeSeconds": {
+          "type": "number",
+          "description": "Rest time taken after this set, in seconds. (Optional)"
+        }
+      },
+      "required": [
+        "id",
+        "workoutSessionId",
+        "exerciseId",
+        "setNumber",
+        "reps",
+        "weightKg"
+      ]
+    },
+    "WorkoutProgram": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "WorkoutProgram",
+      "type": "object",
+      "description": "Represents a personalized or AI-generated training plan for a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the WorkoutProgram entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User this program is personalized for. (Relationship: User 1:N WorkoutProgram)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the workout program."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the workout program and its objectives."
+        },
+        "creationDate": {
+          "type": "string",
+          "description": "Date and time when the workout program was created.",
+          "format": "date-time"
+        },
+        "durationWeeks": {
+          "type": "number",
+          "description": "The planned duration of the workout program in weeks. (Optional)"
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Boolean indicating if this program is currently active for the user."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "name",
+        "description",
+        "creationDate",
+        "isActive"
+      ]
+    },
+    "ProgramExercise": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ProgramExercise",
+      "type": "object",
+      "description": "Defines an exercise and its target parameters within a specific workout program.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ProgramExercise entity."
+        },
+        "workoutProgramId": {
+          "type": "string",
+          "description": "Reference to the WorkoutProgram this exercise entry belongs to. (Relationship: WorkoutProgram 1:N ProgramExercise)"
+        },
+        "exerciseId": {
+          "type": "string",
+          "description": "Reference to the Exercise included in this program. (Relationship: Exercise 1:N ProgramExercise)"
+        },
+        "targetSets": {
+          "type": "number",
+          "description": "The target number of sets prescribed for this exercise in the program."
+        },
+        "targetReps": {
+          "type": "string",
+          "description": "The target number of repetitions (e.g., '10', '8-12') prescribed for this exercise in the program."
+        },
+        "targetWeightKg": {
+          "type": "number",
+          "description": "The target weight in kilograms prescribed for this exercise. (Optional)"
+        },
+        "dayOfWeek": {
+          "type": "string",
+          "description": "The specific day of the week this exercise is scheduled for (e.g., 'Monday', 'Tuesday', or 'Any' for flexible days). (Optional)"
+        },
+        "orderInProgram": {
+          "type": "number",
+          "description": "The sequential order of this exercise within the program or a specific day."
+        }
+      },
+      "required": [
+        "id",
+        "workoutProgramId",
+        "exerciseId",
+        "targetSets",
+        "targetReps",
+        "orderInProgram"
+      ]
+    },
+    "BodyMeasurement": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "BodyMeasurement",
+      "type": "object",
+      "description": "Records various body measurements of a user at a specific point in time to track progress.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the BodyMeasurement entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User whose measurement this is. (Relationship: User 1:N BodyMeasurement)"
+        },
+        "date": {
+          "type": "string",
+          "description": "Date and time when the measurement was taken.",
+          "format": "date-time"
+        },
+        "weightKg": {
+          "type": "number",
+          "description": "User's body weight in kilograms at the time of measurement."
+        },
+        "bodyFatPercentage": {
+          "type": "number",
+          "description": "User's body fat percentage at the time of measurement. (Optional)"
+        },
+        "muscleMassKg": {
+          "type": "number",
+          "description": "User's muscle mass in kilograms at the time of measurement. (Optional)"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Any additional notes about this measurement. (Optional)"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "date",
+        "weightKg"
+      ]
+    },
+    "ClubVisit": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ClubVisit",
+      "type": "object",
+      "description": "Records a user's visit to the fitness club, used by administrators to track attendance via QR/barcode scanning.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ClubVisit entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User who visited the club. (Relationship: User 1:N ClubVisit)"
+        },
+        "checkInTime": {
+          "type": "string",
+          "description": "Date and time when the user checked into the club.",
+          "format": "date-time"
+        },
+        "checkOutTime": {
+          "type": "string",
+          "description": "Date and time when the user checked out of the club. (Optional, can be null if user is currently checked in)",
+          "format": "date-time"
+        },
+        "scannedCodeType": {
+          "type": "string",
+          "description": "The type of code used for check-in/out, e.g., 'QR', 'Barcode', or 'Manual' entry by staff. (Optional)"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "checkInTime"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores individual user profiles. The document ID `{userId}` matches the user's authentication UID. Includes the 'role' field for user permissions. User can update their own profile; club_admin can read all users and potentially update roles. Includes 'role' field for authorization."
+        }
+      },
+      {
+        "path": "/roles_club_admin/{adminId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "A top-level collection to quickly check if a user has the 'club_admin' role using an `exists()` rule. Documents are simple placeholders (e.g., `{ id: true }`) where `{adminId}` is the user's UID. This denormalizes the admin role for efficient security rule evaluation (Authorization Independence).",
+          "params": [
+            {
+              "name": "adminId",
+              "description": "The unique ID of the club administrator, matching their authentication UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/exercises/{exerciseId}",
+        "definition": {
+          "entityName": "Exercise",
+          "schema": {
+            "$ref": "#/backend/entities/Exercise"
+          },
+          "description": "A global library of exercises. Accessible (read-only) by all authenticated users. Managed by system administrators or designated staff (not directly by regular users)."
+        }
+      },
+      {
+        "path": "/users/{userId}/workoutPrograms/{programId}",
+        "definition": {
+          "entityName": "WorkoutProgram",
+          "schema": {
+            "$ref": "#/backend/entities/WorkoutProgram"
+          },
+          "description": "Stores personalized or AI-generated workout programs for a specific user. Owned by the user, with `{userId}` indicating ownership. Access is restricted to the owning user. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user who owns this workout program."
+            },
+            {
+              "name": "programId",
+              "description": "The unique ID of the workout program."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/workoutPrograms/{programId}/programExercises/{programExerciseId}",
+        "definition": {
+          "entityName": "ProgramExercise",
+          "schema": {
+            "$ref": "#/backend/entities/ProgramExercise"
+          },
+          "description": "Defines specific exercises within a user's workout program. Access is restricted to the owning user of the parent workout program. Includes 'workoutProgramId' field which denormalizes the parent ID for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user who owns the parent workout program."
+            },
+            {
+              "name": "programId",
+              "description": "The unique ID of the parent workout program."
+            },
+            {
+              "name": "programExerciseId",
+              "description": "The unique ID for this specific exercise entry within the program."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/workoutSessions/{sessionId}",
+        "definition": {
+          "entityName": "WorkoutSession",
+          "schema": {
+            "$ref": "#/backend/entities/WorkoutSession"
+          },
+          "description": "Records individual workout sessions completed by a user. Owned by the user, with `{userId}` indicating ownership. Access is restricted to the owning user. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user who performed this workout session."
+            },
+            {
+              "name": "sessionId",
+              "description": "The unique ID of the workout session."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/workoutSessions/{sessionId}/workoutSets/{setId}",
+        "definition": {
+          "entityName": "WorkoutSet",
+          "schema": {
+            "$ref": "#/backend/entities/WorkoutSet"
+          },
+          "description": "Details of individual sets performed within a specific workout session. Access is restricted to the owning user of the parent workout session. Includes 'workoutSessionId' field which denormalizes the parent ID for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user who owns the parent workout session."
+            },
+            {
+              "name": "sessionId",
+              "description": "The unique ID of the parent workout session."
+            },
+            {
+              "name": "setId",
+              "description": "The unique ID for this specific workout set."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/bodyMeasurements/{measurementId}",
+        "definition": {
+          "entityName": "BodyMeasurement",
+          "schema": {
+            "$ref": "#/backend/entities/BodyMeasurement"
+          },
+          "description": "Records various body measurements over time for a specific user. Owned by the user, with `{userId}` indicating ownership. Access is restricted to the owning user. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user whose body measurement this is."
+            },
+            {
+              "name": "measurementId",
+              "description": "The unique ID of the body measurement record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/clubVisits/{visitId}",
+        "definition": {
+          "entityName": "ClubVisit",
+          "schema": {
+            "$ref": "#/backend/entities/ClubVisit"
+          },
+          "description": "Records user visits to the fitness club. Managed by 'club_admin' users for check-in/out via QR/barcode scanning. Individual users can read their own visit history. Includes denormalized 'userId' for authorization independence, allowing both admin-wide reads and user-specific filtered reads.",
+          "params": [
+            {
+              "name": "visitId",
+              "description": "The unique ID of the club visit record."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to be secure, scalable, and debuggable, adhering strictly to the provided core design principles and strategy mandates. \n\n**Authorization Independence (CRITICAL) and Denormalization:**\n\n1.  **User-Owned Data:** For entities like `WorkoutSession`, `WorkoutProgram`, and `BodyMeasurement`, the `userId` is embedded directly into the document path (e.g., `/users/{userId}/workoutSessions/{sessionId}`) and within the document itself. This denormalization ensures that security rules can evaluate access requests solely based on `request.auth.uid` matching the path wildcard and/or the `userId` field in the document, completely avoiding `get()` calls to parent documents for authorization.\n\n2.  **Nested Data:** For subcollections like `WorkoutSet` (under `WorkoutSession`) and `ProgramExercise` (under `WorkoutProgram`), the parent document's ID (`workoutSessionId`, `workoutProgramId`) is explicitly included in the child document. This allows rules to verify the nested entity's parentage without needing to perform a `get()` operation on the parent, maintaining atomic write capabilities.\n\n3.  **Club Administrator Role:** To manage the `club_admin` role, a dedicated top-level collection `/roles_club_admin/{adminId}` is introduced. When a user is assigned the `club_admin` role in their `/users/{userId}` profile, a corresponding document (e.g., `id: true`) is created in `/roles_club_admin/{adminId}` where `adminId` is the user's UID. Security rules will then check `exists(/databases/$(database)/documents/roles_club_admin/$(request.auth.uid))` to grant administrative access. This completely separates role verification from `User` document lookups for every access check, enhancing performance and rule simplicity.\n\n4.  **ClubVisit Access:** The `ClubVisit` entity, while being a top-level collection (`/clubVisits/{visitId}`), includes the `userId` field within each document. This allows individual users to access their own visit records without needing to read their `User` profile or any parent document. Administrators, whose role is verified via the `/roles_club_admin` collection, can access all `ClubVisit` documents.\n\n**QAPs (Rules are not Filters):**\n\n1.  **Path-Based Ownership:** The `/users/{userId}/...` structure inherently supports QAPs. When a user queries their own data (e.g., `/users/myUserId/workoutSessions`), the rules can enforce `request.auth.uid == userId` at the collection level. This ensures that only documents belonging to the requesting user are ever returned, satisfying the QAP principle.\n\n2.  **Global Read-Only Data:** The `/exercises` collection is designed for read-only access by all authenticated users. Since all documents in this collection have the same security posture, a simple `allow read: if request.auth != null;` rule suffices, and no filtering is implied by the rule itself.\n\n3.  **ClubVisits for Admins:** Club administrators can perform `list` operations on `/clubVisits`. The security rule for admins will explicitly check for the admin role using `exists()`. This allows a full, unfiltered read for authorized admins, which is QAP-compliant. Regular users can also list their own visits by applying a `where('userId', '==', request.auth.uid)` clause in their query, which is then validated by the rule `allow list: if request.auth.uid == resource.data.userId;` ensuring the client-side filter is enforced by the server-side rule.\n\n**Structural Segregation and Access Modeling:**\n\n*   **Private User Data:** All personal data (`WorkoutSession`, `WorkoutProgram`, `BodyMeasurement`) is strictly segregated under `/users/{userId}/` subcollections, ensuring that only the owning user can access it. This provides strong, clear, path-based ownership.\n*   **Global Admin Data:** The `/clubVisits` collection is a top-level collection, allowing club administrators to query all visits efficiently without needing to iterate through user-specific paths. The `userId` field within `ClubVisit` documents enables individual users to query their own history.\n*   **Role Management:** The `/roles_club_admin` collection serves as a definitive, high-performance lookup for admin privileges, following the \"Existence over Content\" principle for global roles."
+  }
+}

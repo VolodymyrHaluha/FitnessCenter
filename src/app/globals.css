@@ -1,0 +1,58 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 240 10% 4%; /* Дуже темний синій/чорний (70%) */
+    --foreground: 0 0% 98%;
+    --card: 240 10% 6%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 10% 4%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 180 100% 50%; /* Неоновий ціан (20%) */
+    --primary-foreground: 240 10% 4%;
+    --secondary: 320 100% 60%; /* Неоновий рожевий (10%) */
+    --secondary-foreground: 0 0% 98%;
+    --muted: 240 5% 15%;
+    --muted-foreground: 240 5% 65%;
+    --accent: 320 100% 60%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 5% 15%;
+    --input: 240 5% 15%;
+    --ring: 180 100% 50%;
+    --radius: 1rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-body antialiased;
+    background-image: 
+      radial-gradient(at 0% 0%, hsla(180, 100%, 50%, 0.05) 0px, transparent 50%),
+      radial-gradient(at 100% 100%, hsla(320, 100%, 60%, 0.05) 0px, transparent 50%);
+  }
+}
+
+@layer utilities {
+  .neon-border {
+    @apply border border-primary/50 shadow-[0_0_15px_rgba(0,255,255,0.2)];
+  }
+  .neon-border-secondary {
+    @apply border border-secondary/50 shadow-[0_0_15px_rgba(255,0,127,0.2)];
+  }
+  .neon-text {
+    @apply text-primary drop-shadow-[0_0_8px_rgba(0,255,255,0.5)];
+  }
+  .neon-text-secondary {
+    @apply text-secondary drop-shadow-[0_0_8px_rgba(255,0,127,0.5)];
+  }
+  .glass {
+    @apply bg-card/60 backdrop-blur-md border border-white/5;
+  }
+}

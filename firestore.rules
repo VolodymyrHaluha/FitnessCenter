@@ -1,0 +1,178 @@
+/**
+ * # Fitness Club Management & Workout Tracking Security Rules
+ * 
+ * ## Core Philosophy
+ * This ruleset implements a dual-access security model:
+ * 1. User-Ownership: Standard users have full control over their personal fitness data 
+ *    (programs, sessions, measurements) nested within their own user path.
+ * 2. Administrative Control: Users with the 'club_admin' role have global read access to 
+ *    user profiles and exclusive management rights over club attendance (visits) and 
+ *    system-wide exercise libraries.
+ * 
+ * ## Data Structure
+ * - /users/{userId}: Private user profiles.
+ * - /users/{userId}/...: User-specific subcollections for workout sessions, programs, and measurements.
+ * - /roles_club_admin/{adminId}: A high-performance lookup collection for administrative privileges.
+ * - /exercises/{exerciseId}: A global, read-only exercise library.
+ * - /clubVisits/{visitId}: Attendance records for gym visitors.
+ * 
+ * ## Key Security Decisions
+ * - Authorization Independence: User IDs and parent IDs are denormalized onto child 
+ *   documents to allow for fast, local security checks without costly document lookups.
+ * - Administrative Lookup: The `roles_club_admin` collection is used as a "source of truth" 
+ *   for admin status, allowing rules to verify roles using the efficient `exists()` function.
+ * - Managed Visits: While users can view their own visit history, the creation and 
+ *   modification of `ClubVisit` records are strictly restricted to club administrators 
+ *   to prevent fraudulent attendance tracking.
+ */
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- Helper Functions ---
+
+    /** Checks if the request is from an authenticated user. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** Checks if the authenticated user's UID matches the provided userId. */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /** Checks if the user has a record in the global club_admin role collection. */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_club_admin/$(request.auth.uid));
+    }
+
+    /** Combines ownership and existence checks for updates and deletions. */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /** Enforces that a field in the incoming data matches the owner's UID. */
+    function isValidOwnerLink(field) {
+      return request.resource.data[field] == request.auth.uid;
+    }
+
+    /** Enforces that a field in the incoming data matches a parent ID from the path. */
+    function isValidParentLink(field, parentId) {
+      return request.resource.data[field] == parentId;
+    }
+
+    // --- Collection Rules ---
+
+    /**
+     * @description Rules for user profiles. Owners manage their profile; admins can view all users.
+     * @path /users/{userId}
+     * @allow (get) If user is owner or club administrator.
+     * @deny (create) If authenticated UID does not match the document ID.
+     * @principle Path-based ownership and administrative oversight.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isOwner(userId) && isValidOwnerLink('id');
+      allow update: if (isOwner(userId) || isAdmin()) && resource != null;
+      allow delete: if false; // Profiles are typically deactivated, not deleted.
+
+      /**
+       * @description Personalized workout programs belonging to a specific user.
+       * @path /users/{userId}/workoutPrograms/{programId}
+       * @allow (list) If user is owner of the parent path.
+       * @deny (update) If user attempts to change the userId of the program.
+       * @principle Relational integrity and private data segregation.
+       */
+      match /workoutPrograms/{programId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidOwnerLink('userId');
+        allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+        allow delete: if isExistingOwner(userId);
+
+        /**
+         * @description Exercises contained within a specific workout program.
+         * @path /users/{userId}/workoutPrograms/{programId}/programExercises/{exId}
+         * @allow (create) If user is owner and links the exercise to the correct program.
+         * @deny (get) If user is not the owner of the parent profile.
+         */
+        match /programExercises/{programExerciseId} {
+          allow get, list: if isOwner(userId);
+          allow create: if isOwner(userId) && isValidParentLink('workoutProgramId', programId);
+          allow update: if isExistingOwner(userId) && request.resource.data.workoutProgramId == resource.data.workoutProgramId;
+          allow delete: if isExistingOwner(userId);
+        }
+      }
+
+      /**
+       * @description Completed workout session logs for a user.
+       * @path /users/{userId}/workoutSessions/{sessionId}
+       * @allow (create) If user is owner and populates the userId field correctly.
+       * @deny (delete) If document does not exist.
+       */
+      match /workoutSessions/{sessionId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidOwnerLink('userId');
+        allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+        allow delete: if isExistingOwner(userId);
+
+        /**
+         * @description Individual sets performed during a workout session.
+         * @path /users/{userId}/workoutSessions/{sessionId}/workoutSets/{setId}
+         */
+        match /workoutSets/{setId} {
+          allow get, list: if isOwner(userId);
+          allow create: if isOwner(userId) && isValidParentLink('workoutSessionId', sessionId);
+          allow update: if isExistingOwner(userId) && request.resource.data.workoutSessionId == resource.data.workoutSessionId;
+          allow delete: if isExistingOwner(userId);
+        }
+      }
+
+      /**
+       * @description Historical body measurement records for progress tracking.
+       * @path /users/{userId}/bodyMeasurements/{measurementId}
+       */
+      match /bodyMeasurements/{measurementId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidOwnerLink('userId');
+        allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+
+    /**
+     * @description System-managed collection used for administrative role lookups.
+     * @path /roles_club_admin/{adminId}
+     * @allow (none) Client-side access is prohibited; used only for rules evaluation.
+     */
+    match /roles_club_admin/{adminId} {
+      allow read, write: if false;
+    }
+
+    /**
+     * @description Global exercise library. Read-only for all users.
+     * @path /exercises/{exerciseId}
+     * @allow (list) If any user is signed in.
+     * @deny (write) Users cannot modify the global exercise library.
+     */
+    match /exercises/{exerciseId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if false;
+    }
+
+    /**
+     * @description Attendance records for the fitness club.
+     * @path /clubVisits/{visitId}
+     * @allow (list) If user is admin, or if user is signed in and filtering for their own ID.
+     * @allow (create) Only club administrators can record visits (via QR scanning).
+     * @deny (delete) Standard users cannot delete their attendance history.
+     */
+    match /clubVisits/{visitId} {
+      allow get, list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isAdmin();
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
+    }
+  }
+}

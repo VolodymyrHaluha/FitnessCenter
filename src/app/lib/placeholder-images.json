@@ -1,0 +1,34 @@
+{
+  "placeholderImages": [
+    {
+      "id": "hero-dashboard",
+      "description": "Fitness motivation background",
+      "imageUrl": "https://picsum.photos/seed/fitness1/1200/600",
+      "imageHint": "fitness gym"
+    },
+    {
+      "id": "ex-squats",
+      "description": "Squats exercise illustration",
+      "imageUrl": "https://picsum.photos/seed/squat/400/300",
+      "imageHint": "squats exercise"
+    },
+    {
+      "id": "ex-pushups",
+      "description": "Pushups exercise illustration",
+      "imageUrl": "https://picsum.photos/seed/pushup/400/300",
+      "imageHint": "pushups gym"
+    },
+    {
+      "id": "ex-deadlift",
+      "description": "Deadlift exercise illustration",
+      "imageUrl": "https://picsum.photos/seed/deadlift/400/300",
+      "imageHint": "deadlift weightlifting"
+    },
+    {
+      "id": "ex-running",
+      "description": "Cardio running illustration",
+      "imageUrl": "https://picsum.photos/seed/running/400/300",
+      "imageHint": "running marathon"
+    }
+  ]
+}
